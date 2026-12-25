@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {createJourney,comparison,TASKS,JOURNEY_KEY} from '../dist/journey.mjs?v=wellbeing5';
+const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)},now=1800000000000;
+const j=createJourney({storage,now});assert.equal(j.current,null);assert(j.start(now));assert.equal(j.start(now+1),false);
+const before={comfort:4,calm:3,tension:7,focus:4},after={comfort:7,calm:6,tension:4,focus:6};
+j.tick(.1,{player:{x:2,z:25},still:true});assert.equal(j.current.elapsed,0);assert(j.begin(before));
+function wait(seconds,c){for(let i=0;i<seconds*10;i++)j.tick(.1,c);}
+wait(10,{player:{x:2,z:25},still:false,soundOn:false});assert.equal(j.summary().done,0);
+wait(8,{player:{x:2,z:25},still:true});assert.equal(j.current.tasks[0].status,'done');assert.equal(j.current.tasks[1].status,'todo');
+j.setVisual(true);wait(15,{still:true});assert.equal(j.current.tasks[1].status,'done');
+j.signal('fed');j.signal('fed');assert.equal(j.summary().done,3);
+j.signal('resonance');wait(8,{still:true});assert.equal(j.current.tasks[3].status,'done');
+wait(20,{aboard:true,boatStopped:false,boatDistance:10});assert.equal(j.current.tasks[4].status,'todo');wait(20,{aboard:true,boatStopped:true,boatDistance:10});assert.equal(j.current.tasks[4].status,'done');
+assert.equal(j.release(false),false);assert(j.release(true));assert.equal(j.summary().done,6);assert.equal(j.next(),null);const count=j.takeCompletions();assert.equal(count.length,6);assert.equal(j.takeCompletions().length,0);
+assert(j.survey());const elapsed=j.current.elapsed;j.tick(.1,{still:true});assert.equal(j.current.elapsed,elapsed);assert(j.finish(after,now+100000));assert.equal(j.finish(after),false);assert.equal(j.history.length,1);assert.deepEqual(comparison(j.current).map(m=>m.delta),[3,3,-3,2]);
+const restored=createJourney({storage,now:now+200000});assert.equal(restored.history.length,1);assert.equal(restored.current.before.comfort,4);assert(restored.start(now+200000));assert(restored.begin());for(const t of TASKS)restored.skip(t.id);assert.equal(restored.summary().done,0);assert.equal(restored.summary().skipped,6);restored.survey();restored.finish(after);assert(comparison(restored.current).every(m=>m.delta===null),'no invented effects when before rating omitted');
+assert(!data.get(JOURNEY_KEY).includes('thought'));assert(!data.get(JOURNEY_KEY).includes('textarea'));
+data.set(JOURNEY_KEY,'{bad');const recovered=createJourney({storage});assert.equal(recovered.current,null);assert(recovered.start(now+300000));assert(recovered.begin({comfort:11,calm:2,tension:3,focus:4}));assert.equal(recovered.current.before,null);
+const noStorage=createJourney();assert(noStorage.start());assert.equal(noStorage.save(),false);
+console.log('PASS: real task conditions, pause, six completions, skip/retry, pre/post comparisons, no invented outcome, persistence and corrupt-storage fallback.');

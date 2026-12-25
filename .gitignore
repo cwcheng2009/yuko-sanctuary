@@ -1,0 +1,10 @@
+work/
+
+tools/deer/*.blend*
+tools/deer/sika-rigged-mocap.glb
+
+.DS_Store
+.env
+.env.*
+node_modules/
+*.tar.gz

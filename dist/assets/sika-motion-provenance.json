@@ -1,0 +1,63 @@
+{
+  "model": "Tripo P1 single-image model generated in Comfy Cloud; modified and rigged in Blender",
+  "motion_source": "Lifelike Agility and Play in Quadrupedal Robots using Reinforcement Learning and Generative Pre-trained Models",
+  "motion_authors": [
+    "Lei Han",
+    "Qingxu Zhu",
+    "Jiapeng Sheng",
+    "Chong Zhang",
+    "Tingguang Li",
+    "Yizheng Zhang",
+    "He Zhang",
+    "Yuzhen Liu",
+    "Cheng Zhou",
+    "Rui Zhao",
+    "Jie Li",
+    "Yufeng Zhang",
+    "Rui Wang",
+    "Wanchao Chi",
+    "Xiong Li",
+    "Yonghui Zhu",
+    "Lingzhu Xiang",
+    "Xiao Teng",
+    "Zhengyou Zhang"
+  ],
+  "motion_source_doi": "https://doi.org/10.6084/m9.figshare.24968946",
+  "motion_license": {
+    "value": 1,
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "motion_file": "dog_quad_walk_001.bvh",
+  "source_frame_range_120fps": [
+    2340,
+    2508
+  ],
+  "runtime_clip_fps": 60,
+  "changes": [
+    "Earlier versions retargeted dog optical mocap; the current walk uses a new authored four-beat IK gait (see walk_correction)",
+    "Cycle trimmed, normalized, ground corrected, loop seam blended",
+    "Head/lower-head/feeding/ear/jaw animation authored separately; not deer-specific captured motion",
+    "Generated mesh seams welded and muzzle skinning corrected"
+  ],
+  "walk_correction": {
+    "description": "Authored slower four-beat gait with continuous planted/toe-off/swing trajectories, replacing the overextended retargeted motion.",
+    "stride_duration_seconds": 0.9,
+    "stance_fraction": 0.6666666666666666,
+    "stride_length_model_units": 0.23,
+    "rig_scale": 1.35,
+    "playback": "smoothed distance-based cadence, including individual deer scale",
+    "authored_changes": [
+      "C1 continuous contact/swing and hoof roll",
+      "separate small fore/hind hoof roll amplitudes",
+      "continuous steering and acceleration",
+      "stable avoidance and bounded re-path frequency",
+      "soft walk/idle blends",
+      "closed periodic head/ear/tail channels",
+      "four-bone limbs with separate cannon and hoof",
+      "scapular glide and torso weight transfer",
+      "60 fps smooth four-beat gait"
+    ],
+    "sampling_fps": 60
+  }
+}

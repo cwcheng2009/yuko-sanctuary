@@ -1,0 +1,26 @@
+import * as T from './three.js?v=wellbeing5';
+export const DOCK={x:-20.5,z:11.5},BOARDING={x:-20.5,z:8.9};
+const WAYPOINTS=[DOCK,{x:-28,z:18},{x:-43,z:23},{x:-57,z:10},{x:-51,z:-9},{x:-35,z:-12},{x:-29,z:0},{x:-30,z:13},DOCK];
+// Sample a smooth curve by distance, so speed is independent of segment length.
+const curve=new T.CatmullRomCurve3(WAYPOINTS.map(p=>new T.Vector3(p.x,0,p.z)),false,'centripetal');
+const samples=curve.getSpacedPoints(600),length=curve.getLength();
+export function boatPoint(distance){const a=Math.max(0,Math.min(600,distance/length*600)),i=Math.min(599,Math.floor(a));return samples[i].clone().lerp(samples[i+1],a-i);}
+export function createTrip(){return {aboard:false,distance:0,moving:false,returning:false,direction:1,get length(){return length;},get docked(){return this.distance<.01||this.distance>length-.01;},board(){if(this.aboard)return false;this.aboard=true;this.distance=0;this.moving=false;this.returning=false;this.direction=1;return true;},toggle(){if(!this.aboard)return;if(this.distance>length-.01)this.distance=0;if(this.returning)this.returning=false;this.direction=1;this.moving=!this.moving;},home(){if(!this.aboard)return;this.returning=true;this.direction=this.distance<length/2?-1:1;this.moving=!this.docked;},leave(){if(!this.aboard||!this.docked)return false;this.reset();return true;},reset(){this.aboard=false;this.distance=0;this.moving=false;this.returning=false;this.direction=1;},update(dt){if(!this.aboard||!this.moving)return;this.distance=Math.max(0,Math.min(length,this.distance+Math.max(0,Math.min(dt,.1))*(this.returning?1.8:.95)*this.direction));if(this.distance>=length||this.returning&&this.distance<=0){this.moving=false;this.returning=false;}}};}
+export function createBoat(scene){
+ const trip=createTrip(),root=new T.Group();let visualAngle=Math.PI/2;root.name='lake-rowboat';root.userData.dynamic=true;scene.add(root);
+ const wood=new T.MeshStandardMaterial({color:'#765038',roughness:.8}),edge=new T.MeshStandardMaterial({color:'#c9aa75',roughness:.7}),dark=new T.MeshStandardMaterial({color:'#443326',roughness:.9});
+ const sections=[[-2,0],[-1.7,.46],[-1,.8],[0,.9],[1,.8],[1.7,.46],[2,0]],v=[],idx=[];
+ sections.forEach(([z,w])=>v.push(-w,.42,z,-w*.74,.08,z,0,-.12,z,w*.74,.08,z,w,.42,z));
+ for(let i=0;i<sections.length-1;i++)for(let j=0;j<4;j++){const a=i*5+j,b=a+5;idx.push(a,b,a+1,b,b+1,a+1);}
+ const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(v,3));geometry.setIndex(idx);geometry.computeVertexNormals();wood.side=T.DoubleSide;const hull=new T.Mesh(geometry,wood);hull.castShadow=true;hull.receiveShadow=true;root.add(hull);
+ function box(w,h,d,m,x,y,z,parent=root){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+ for(const z of [-.75,.72])box(1.6,.11,.4,edge,0,.28,z);
+ for(let z=-1.45;z<1.5;z+=.24){const width=1.35*(1-.16*Math.abs(z));box(width,.04,.18,dark,0,.08,z);}
+ for(const side of [-1,1]){const pts=sections.map(([z,w])=>new T.Vector3(w*side,.44,z));const rail=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),36,.045,6,false),edge);root.add(rail);}
+ const oars=[];for(const side of [-1,1]){const pivot=new T.Group();pivot.position.set(side*.8,.43,.05);const shaft=new T.Mesh(new T.CylinderGeometry(.025,.035,2.4,8),edge);shaft.rotation.z=-side*Math.PI/2;shaft.position.x=side*.65;pivot.add(shaft);const blade=box(.7,.05,.24,wood,side*1.5,0,0,pivot);root.add(pivot);oars.push({pivot,side});}
+ const plank=box(1.2,.1,1.1,edge,BOARDING.x,.12,9.95,scene);plank.name='boarding-plank';plank.userData.dynamic=true;
+ const buoy=new T.Mesh(new T.CylinderGeometry(.08,.08,.7,8),dark);buoy.position.set(-21.35,.3,9.5);scene.add(buoy);
+ const wake=new T.Group();wake.userData.dynamic=true;scene.add(wake);const wakes=[];for(let i=0;i<3;i++){const ring=new T.Mesh(new T.RingGeometry(.8,.825,36),new T.MeshBasicMaterial({color:'#bcd6c5',transparent:true,opacity:.14,side:T.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;wake.add(ring);wakes.push(ring);}
+ const api={trip,root,boarding:BOARDING,get heading(){return visualAngle;},near(player){return Math.hypot(player.x-BOARDING.x,player.z-BOARDING.z)<2.4;},update(t,dt,reduced){trip.update(dt);const p=boatPoint(trip.distance),back=boatPoint(Math.max(0,trip.distance-.2)),ahead=boatPoint(Math.min(length,trip.distance+.2));const targetAngle=trip.aboard&&!trip.docked?Math.atan2(ahead.x-back.x,ahead.z-back.z):Math.PI/2;const delta=Math.atan2(Math.sin(targetAngle-visualAngle),Math.cos(targetAngle-visualAngle));visualAngle+=delta*Math.min(1,Math.max(0,dt)*1.7);const angle=visualAngle;root.position.set(p.x,-.30+(reduced?0:Math.sin(t*.9)*.018),p.z);root.rotation.set(reduced?0:Math.sin(t*.7)*.008,angle,reduced?0:Math.sin(t*.8)*.012);plank.visible=trip.docked;for(const {pivot,side}of oars){pivot.rotation.y=trip.moving?Math.sin(t*1.7)*.22*side:.15*side;pivot.rotation.z=trip.moving?Math.cos(t*1.7)*.09*side:0;}wake.visible=trip.moving&&!reduced;wakes.forEach((ring,i)=>{const s=1+((t*.35+i/3)%1)*2;ring.position.set(p.x-Math.sin(angle)*(1.7+i*.5),-.39,p.z-Math.cos(angle)*(1.7+i*.5));ring.scale.set(s,s*.55,1);ring.material.opacity=.13/s;});},seat(){const p=boatPoint(trip.distance);return{x:p.x,z:p.z,y:.92};}};
+ api.update(0,0,true);return api;
+}

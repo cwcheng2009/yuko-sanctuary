@@ -1,0 +1,8 @@
+{
+  "stride_duration": 0.9,
+  "stance_fraction": 0.6666666666666666,
+  "stride_length": 0.23,
+  "model_scale": 1.35,
+  "speed_at_time_scale_one": 0.5175000000000001,
+  "gait": "authored four-beat walk with continuous toe-off, planted stance and smooth swing"
+}
