@@ -1,5 +1,5 @@
 import * as T from './three.js?v=wellbeing5';
-import {buildWorld} from './world.js?v=lighting7';
+import {buildWorld} from './world.js?v=birds8';
 import {movePlayer,floorAt,zoneAt} from './navigation.mjs?v=wellbeing5';
 import {Soundscape} from './sound.js?v=wellbeing5';
 import {createObjects} from './objects.js?v=wellbeing5';

@@ -1,3 +1,4 @@
+import {createWoodlandBird,poseWoodlandBird} from './birds.js?v=birds8';
 import {registerNightLight} from './night-lighting.mjs?v=lighting7';
 import * as T from './three.js?v=wellbeing5';
 import {addObstacle} from './navigation.mjs?v=wellbeing5';
@@ -61,10 +62,10 @@ const grassMat=new T.MeshStandardMaterial({color:'#ffffff',roughness:.92,side:T.
 for(let i=0;i<560;i++){const x=-10.8+rand()*.8,z=-33+rand()*70;dummy.position.set(x,.015,z);dummy.scale.set(.65+rand()*.5,.55+rand()*.7,1);dummy.rotation.set(0,rand()*6,(rand()-.5)*.2);dummy.updateMatrix();reedRoots.push({x,z,h:.85*dummy.scale.y});reeds.setMatrixAt(i,dummy.matrix);reeds.setColorAt(i,new T.Color().setHSL(.22+rand()*.045,.58,.25+rand()*.17));}windPlants(reeds,reedRoots,2.2,nature);scene.add(reeds);
 const pathGrass=new T.InstancedMesh(grassBlade(.018,.56),new T.MeshStandardMaterial({color:'#ffffff',roughness:.9,side:T.DoubleSide}),1050),pathRoots=[];
 for(let i=0;i<1050;i++){let side=i%2===0?-1:1,z=[18,25,30][i%3]+(rand()-.5)*2.5,x=(side<0?-.65:5.65)+(rand()-.5)*.9;dummy.position.set(x,.03,z);dummy.rotation.set(0,rand()*Math.PI*2,(rand()-.5)*.25);dummy.scale.set(.65+rand()*.45,.45+rand()*.65,1);dummy.updateMatrix();pathGrass.setMatrixAt(i,dummy.matrix);pathGrass.setColorAt(i,new T.Color().setHSL(.25+rand()*.055,.63,.20+rand()*.14));pathRoots.push({x,z,h:.56*dummy.scale.y});}windPlants(pathGrass,pathRoots,2.3,nature);scene.add(pathGrass);
-// A small flock: articulated wings alternate between flapping and gliding.
-const birds=[],birdMaterial=new T.MeshStandardMaterial({color:'#343d38',roughness:.85,side:T.DoubleSide});
-for(let i=0;i<7;i++){const group=new T.Group();group.userData.dynamic=true;group.name='flying-bird';const body=new T.Mesh(new T.SphereGeometry(.075,8,6),birdMaterial);body.scale.set(1,.85,2.8);group.add(body);const wings=[];for(const side of [-1,1]){const wing=new T.Group(),g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([0,0,0,side*.62,0,.12,side*.28,0,-.15,0,0,.15],3));g.setIndex([0,1,2,0,3,1]);g.computeVertexNormals();wing.add(new T.Mesh(g,birdMaterial));group.add(wing);wings.push(wing)}scene.add(group);birds.push({group,wings,phase:i*.88});}
-function updateBirds(t){for(const [i,b]of birds.entries()){const a=t*.11+b.phase,r=17+i*1.3;b.group.position.set(-8+Math.cos(a)*r,7+i*.48+Math.sin(t*.35+b.phase)*.55,14+Math.sin(a)*r*.67);b.group.rotation.y=Math.atan2(-Math.sin(a),Math.cos(a)*.67);b.group.rotation.z=Math.sin(a)*.12;const flap=Math.sin(t*6.5+b.phase)*.48*(Math.sin(t*.45+b.phase)>.1?1:.12);b.wings[0].rotation.z=flap+.12;b.wings[1].rotation.z=-flap-.12;}}
+// Feathered woodland birds alternate articulated wingbeats with gliding.
+const birds=[];
+for(let i=0;i<7;i++){const bird=createWoodlandBird();scene.add(bird.group);birds.push({...bird,phase:i*.88});}
+function updateBirds(t){for(const [i,b]of birds.entries()){const a=t*.11+b.phase,r=17+i*1.3;b.group.position.set(-8+Math.cos(a)*r,7+i*.48+Math.sin(t*.35+b.phase)*.55,14+Math.sin(a)*r*.67);b.group.rotation.y=Math.atan2(Math.sin(a),-Math.cos(a)*.67);b.group.rotation.z=Math.sin(a)*.10;poseWoodlandBird(b,t,b.phase);}}
 updateBirds(0);
 // Water rings and a few fireflies.
 const ps=[];for(let i=0;i<70;i++)ps.push(-11+rand()*36,.5+rand()*4,-30+rand()*65);const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(ps,3));const motes=new T.Points(pg,new T.PointsMaterial({size:.035,color:'#f8e7a8',transparent:true,opacity:.6}));scene.add(motes);
