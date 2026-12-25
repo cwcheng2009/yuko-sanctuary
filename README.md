@@ -35,6 +35,7 @@ node tests/deer-playback.mjs
 node tests/journey.mjs
 node tests/mirror.mjs
 node tests/night-lighting.mjs
+node tests/opening.mjs
 ```
 
 ## 專案結構
@@ -44,7 +45,7 @@ node tests/night-lighting.mjs
 - `tests/`：行為與模型檢查
 - `tools/deer/`：鹿模型骨架與動作製作工具
 
-此副本對應目前已上線版本。修訂中的 AI 開場影片尚未併入。
+已包含 ComfyUI Cloud 生成的一鏡到底無聲開場，支援略過與重播。
 
 ## 素材來源
 
